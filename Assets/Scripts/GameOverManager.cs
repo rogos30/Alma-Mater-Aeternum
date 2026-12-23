@@ -46,9 +46,9 @@ public class GameOverManager : MonoBehaviour
     private void Awake()
     {
         currentState = 0;
-        currentRow = 0;
+        currentRow = minCurrentRow = 0;
         mainTexts[0].color = orange;
-        maxCurrentRow = 3;
+        maxCurrentRow = 2;
         mainCanvas.enabled = true;
         instance = this;
         musicSource = gameObject.AddComponent<AudioSource>();

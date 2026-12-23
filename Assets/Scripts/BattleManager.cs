@@ -16,7 +16,7 @@ using static UnityEngine.GraphicsBuffer;
 
 public class BattleManager : MonoBehaviour
 {
-    Vector2 returnPosition, battlePosition = new Vector2(1000, 0);
+    Vector3 returnPosition, battlePosition = new Vector3(1000, 0, 0);
     [SerializeField] GameObject player;
     [SerializeField] Camera cam;
 
@@ -1157,7 +1157,7 @@ public class BattleManager : MonoBehaviour
 
         yield return new WaitForSeconds(2);
         musicSource.Stop();
-        cam.orthographicSize = 3.5f;
+        cam.orthographicSize = StoryManager.instance.currentCamSize;
         foreach (var sprite in enemySprites)
         {
             sprite.SetActive(false);
@@ -1168,55 +1168,6 @@ public class BattleManager : MonoBehaviour
         player.transform.position = returnPosition;
         StoryManager.instance.HandleAllNPCs(false);
         battleCanvas.enabled = false;
-        if (playerWon)
-        {
-            int xpEarned = 0, moneyEarned = 0;
-            for (int i = 0; i < enemyCharacterList.Count; i++)
-            {
-                xpEarned += enemyCharacterList[i].XPDropped;
-                moneyEarned += enemyCharacterList[i].MoneyDropped;
-            }
-            gameInfoLines.Add("Zdobywasz " + xpEarned + " punktów doświadczenia!\n" + "Zarabiasz " + moneyEarned + " PLN!");
-            for (int i = 0; i < playableCharacterList.Count; i++)
-            {
-                string newText = playableCharacterList[i].HandleLevel(xpEarned);
-                if (!newText.Equals("")) gameInfoLines.Add(newText);
-            }
-            int unlockNetherite = UnityEngine.Random.Range(0, 100);
-            if (unlockNetherite == 0)
-            {
-                Inventory.instance.wearables[16].Add(1); //netherite sword
-                GameManager.instance.lastPageOfWearablesUnlocked = true;
-                gameInfoLines.Add("Otrzymujesz Netherytowy Miecz");
-            }
-            unlockNetherite = UnityEngine.Random.Range(0, 100);
-            if (unlockNetherite == 99)
-            {
-                Inventory.instance.wearables[17].Add(1); //netherite armor
-                GameManager.instance.lastPageOfWearablesUnlocked = true;
-                gameInfoLines.Add("Otrzymujesz Netherytową Zbroję");
-            }
-            Inventory.instance.money += moneyEarned;
-
-            DialogueManager.instance.StartGameInfo(gameInfoLines.ToArray());
-            if (saveGameAfterBattle)
-            {
-                GameManager.instance.SaveGame();
-            }
-        }
-        else if (playerEscaped)
-        {
-            gameInfoLines.Add("Ucieczka zakończona sukcesem");
-            DialogueManager.instance.StartGameInfo(gameInfoLines.ToArray());
-        }
-        else
-        {
-            SceneManager.LoadScene("gameOver");
-        }
-        playableCharacterList.Clear();
-        enemyCharacterList.Clear();
-        enemySpriteIndexes.Clear();
-        StopAllCoroutines();
         DialogueManager.instance.onGameInfoEnd.AddListener(() => {
             GameManager.instance.inGameCanvas.enabled = true;
             if (playerWon)
@@ -1236,6 +1187,60 @@ public class BattleManager : MonoBehaviour
             }
             DialogueManager.instance.onGameInfoEnd.RemoveAllListeners();
         });
+        if (playerWon)
+        {
+            int xpEarned = 0, moneyEarned = 0;
+            for (int i = 0; i < enemyCharacterList.Count; i++)
+            {
+                xpEarned += enemyCharacterList[i].XPDropped;
+                moneyEarned += enemyCharacterList[i].MoneyDropped;
+            }
+            if (xpEarned > 0 || moneyEarned > 0)
+            {
+                gameInfoLines.Add("Zdobywasz " + xpEarned + " punktów doświadczenia!\n" + "Zarabiasz " + moneyEarned + " PLN!");
+                for (int i = 0; i < playableCharacterList.Count; i++)
+                {
+                    string newText = playableCharacterList[i].HandleLevel(xpEarned);
+                    if (!newText.Equals("")) gameInfoLines.Add(newText);
+                }
+                int unlockNetherite = UnityEngine.Random.Range(0, 100);
+                if (unlockNetherite == 0)
+                {
+                    Inventory.instance.wearables[16].Add(1); //netherite sword
+                    GameManager.instance.lastPageOfWearablesUnlocked = true;
+                    gameInfoLines.Add("Otrzymujesz Netherytowy Miecz");
+                }
+                unlockNetherite = UnityEngine.Random.Range(0, 100);
+                if (unlockNetherite == 99)
+                {
+                    Inventory.instance.wearables[17].Add(1); //netherite armor
+                    GameManager.instance.lastPageOfWearablesUnlocked = true;
+                    gameInfoLines.Add("Otrzymujesz Netherytową Zbroję");
+                }
+                Inventory.instance.money += moneyEarned;
+
+            }
+            
+            DialogueManager.instance.StartGameInfo(gameInfoLines.ToArray());
+
+            if (saveGameAfterBattle)
+            {
+                GameManager.instance.SaveGame();
+            }
+        }
+        else if (playerEscaped)
+        {
+            gameInfoLines.Add("Ucieczka zakończona sukcesem");
+            DialogueManager.instance.StartGameInfo(gameInfoLines.ToArray());
+        }
+        else
+        {
+            SceneManager.LoadScene("gameOver");
+        }
+        playableCharacterList.Clear();
+        enemyCharacterList.Clear();
+        enemySpriteIndexes.Clear();
+        StopAllCoroutines();
     }
 
     void InitializeFriendlyCharacters()
@@ -1393,6 +1398,9 @@ public class BattleManager : MonoBehaviour
         allEnemyCharacters.Add(character);
 
         character = new OffendedKidBuffed();
+        allEnemyCharacters.Add(character);
+
+        character = new Satan();
         allEnemyCharacters.Add(character);
     }
 
@@ -1992,7 +2000,7 @@ public class BattleManager : MonoBehaviour
                 }
                 break;
             case "Franek":
-                if ((float)enemyCharacterList[0].Health / enemyCharacterList[0].MaxHealth <= 0.95f && currentPhase == 0)
+                if ((float)enemyCharacterList[0].Health / enemyCharacterList[0].MaxHealth <= 0.35f && currentPhase == 0)
                 {
                     currentPhase++;
                     enemyCharacterList[0].Health = (int)(UnityEngine.Random.Range(0.8f, 0.9f) * enemyCharacterList[0].MaxHealth);
@@ -2016,6 +2024,12 @@ public class BattleManager : MonoBehaviour
                         UpdateHealthBarsAndIcons();
                         DialogueManager.instance.onDialogueEnd.RemoveAllListeners();
                     });
+                }
+                break;
+            case "Świetlik":
+                if (currentTurn >= 4)
+                {
+                    StartCoroutine(FinishBattle(true, false));
                 }
                 break;
         }

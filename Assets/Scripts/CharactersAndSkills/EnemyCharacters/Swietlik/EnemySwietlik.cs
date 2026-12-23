@@ -10,21 +10,26 @@ public class EnemySwietlik : EnemyCharacter
         NominativeName = "Œwietlik";
         DativeName = "Œwietlikowi";
         AccusativeName = "Œwietlika";
-        Health = MaxHealth = DefaultMaxHealth = 1000;
-        DifficultyHealthChange = 300;
-        Attack = DefaultAttack = 90;
-        DifficultyAttackChange = 40;
-        Defense = DefaultDefense = 45;
-        Accuracy = DefaultAccuracy = 0.9f;
-        Turns = DefaultTurns = 1;
+        Health = MaxHealth = DefaultMaxHealth = BaseMaxHealth = 6000;
+        DifficultyHealthChange = 0;
+        Attack = DefaultAttack = BaseAttack = 250;
+        DifficultyAttackChange = 50;
+        Defense = DefaultDefense = BaseDefense = 250;
+        Accuracy = DefaultAccuracy = BaseAccuracy = 0.9f;
+        Turns = DefaultTurns = BaseTurns = 1;
         Speed = 550;
-        MoneyDropped = 10000;
-        XPDropped = 10000;
+        MoneyDropped = 0;
+        XPDropped = 0;
         EnemyAttack attack = new EnemyAttack();
         skillSet.Add(attack);
         skillSet.Add(attack);
         skillSet.Add(attack);
         DoublePunch doublePunch = new DoublePunch();
         skillSet.Add(doublePunch);
+        skillSet.Add(doublePunch);
+        EnemyChangeOfRules changeOfRules = new EnemyChangeOfRules();
+        skillSet.Add(changeOfRules);
+        EnemyGrants grants = new EnemyGrants();
+        skillSet.Add(grants);
     }
 }

@@ -15,6 +15,7 @@ public class NPCController : Interactable
     [SerializeField] int[] postFightSpeakersIndexes;
     [SerializeField] bool canRunFromFight;
     [SerializeField] int backgroundId;
+    public bool hasBeenInteractedWith = false, isOneTimeInteractable = false;
 
 
 
@@ -27,6 +28,7 @@ public class NPCController : Interactable
 
     void AfterFirstDialogue()
     {
+        hasBeenInteractedWith = true;
         DialogueManager.instance.onDialogueEnd.RemoveListener(AfterFirstDialogue);
         BattleManager.instance.onBattleWon.RemoveAllListeners();
 
@@ -37,6 +39,14 @@ public class NPCController : Interactable
         }
         else
         {
+            if (interactionBlocksSavingGame)
+            {
+                GameManager.instance.canSaveGame = false;
+            }
+            else
+            {
+                GameManager.instance.canSaveGame = true;
+            }
             if (interactionProgressesStory)
             { //dialogue end progresses story
                 StoryManager.instance.ProgressStory();
@@ -45,13 +55,9 @@ public class NPCController : Interactable
             { //dialogue end saves game
                 GameManager.instance.SaveGame();
             }
-            if (interactionBlocksSavingGame)
+            if (isOneTimeInteractable)
             {
-                GameManager.instance.canSaveGame = false;
-            }
-            else
-            {
-                GameManager.instance.canSaveGame = true;
+                gameObject.SetActive(false);
             }
         }
     }
@@ -61,14 +67,7 @@ public class NPCController : Interactable
         if (postFightSpeakersIndexes.Length > 0)
         { //dialogue after battle
             DialogueManager.instance.StartDialogue(postFightLines, postFightSpeakersIndexes, postFightVoiceLines);
-            if (interactionProgressesStory)
-            {
-                DialogueManager.instance.onDialogueEnd.AddListener(() => StoryManager.instance.ProgressStory()); //after dialogue progress story
-            }
-            if (interactionSavesGame)
-            {
-                DialogueManager.instance.onDialogueEnd.AddListener(GameManager.instance.SaveGame); //after dialogue save game
-            }
+
             if (interactionBlocksSavingGame)
             {
                 DialogueManager.instance.onDialogueEnd.AddListener(() => GameManager.instance.canSaveGame = false);
@@ -77,9 +76,30 @@ public class NPCController : Interactable
             {
                 DialogueManager.instance.onDialogueEnd.AddListener(() => GameManager.instance.canSaveGame = true);
             }
+            if (interactionProgressesStory)
+            {
+                DialogueManager.instance.onDialogueEnd.AddListener(() => StoryManager.instance.ProgressStory()); //after dialogue progress story
+            }
+            if (interactionSavesGame)
+            {
+                DialogueManager.instance.onDialogueEnd.AddListener(GameManager.instance.SaveGame); //after dialogue save game
+            }
+            if (isOneTimeInteractable)
+            {
+                DialogueManager.instance.onDialogueEnd.AddListener(() => gameObject.SetActive(false));
+            }
         }
         else
         {
+
+            if (interactionBlocksSavingGame)
+            {
+                GameManager.instance.canSaveGame = false;
+            }
+            else
+            {
+                GameManager.instance.canSaveGame = true;
+            }
             if (interactionProgressesStory)
             { //dialogue end progresses story
                 StoryManager.instance.ProgressStory();
@@ -88,13 +108,9 @@ public class NPCController : Interactable
             {
                 GameManager.instance.SaveGame();
             }
-            if (interactionBlocksSavingGame)
+            if (isOneTimeInteractable)
             {
-                GameManager.instance.canSaveGame = false;
-            }
-            else
-            {
-                GameManager.instance.canSaveGame = true;
+                gameObject.SetActive(false);
             }
         }
     }

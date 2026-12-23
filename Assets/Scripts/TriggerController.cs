@@ -8,6 +8,7 @@ public class TriggerController : Interactable
     [SerializeField] string[] lines;
     [SerializeField] AudioClip[] voiceLines;
     [SerializeField] int[] speakersIndexes;
+    public bool hasBeenInteractedWith = false, isOneTimeInteractable = false;
     public override void Interact()
     {
         Debug.Log("interacting");
@@ -20,7 +21,17 @@ public class TriggerController : Interactable
 
     void AfterDialogue()
     {
+        hasBeenInteractedWith = true;
         DialogueManager.instance.onDialogueEnd.RemoveListener(AfterDialogue);
+
+        if (interactionBlocksSavingGame)
+        {
+            GameManager.instance.canSaveGame = false;
+        }
+        else
+        {
+            GameManager.instance.canSaveGame = true;
+        }
         if (interactionProgressesStory)
         { //dialogue end progresses story
             StoryManager.instance.ProgressStory();
@@ -29,13 +40,9 @@ public class TriggerController : Interactable
         { //dialogue end saves game
             GameManager.instance.SaveGame();
         }
-        if (interactionBlocksSavingGame)
+        if (isOneTimeInteractable)
         {
-            GameManager.instance.canSaveGame = false;
-        }
-        else
-        {
-            GameManager.instance.canSaveGame = true;
+            gameObject.SetActive(false);
         }
     }
 }

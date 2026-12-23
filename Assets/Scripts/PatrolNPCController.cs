@@ -50,13 +50,14 @@ public class PatrolNPCController : Interactable
     [SerializeField] int changeAnimatorAtIndex;
     [SerializeField] RuntimeAnimatorController controller;
 
+
     // Start is called before the first frame update
     void Start()
     {
         animator = GetComponent<Animator>();
         currentAwarenessSlider.gameObject.SetActive(false);
         SetAwarenessIncrease(GameManager.instance.difficulty);
-        if (!loopsPath)
+        if (!loopsPath || patrolPoints.Length == 1)
         {
             visionCone.SetActive(false);
         }
@@ -156,7 +157,12 @@ public class PatrolNPCController : Interactable
 
     void Move()
     {
-        if (Vector2.Distance(patrolPoints[currentPatrolPoint].transform.position, transform.position) < 0.1f)
+        if (patrolPoints.Length == 1)
+        {
+            isInPatrol = false;
+            canMove = true;
+        }
+        else if (Vector2.Distance(patrolPoints[currentPatrolPoint].transform.position, transform.position) < 0.1f)
         {
             if (!loopsPath)
             {
@@ -203,6 +209,7 @@ public class PatrolNPCController : Interactable
             }*/
             if (killZoneEngaged && !isPlayerCaught)
             {
+                Debug.Log("killZoneEngaged");
                 if (killZoneLosesInstantly)
                 {
                     GameOver();
@@ -223,13 +230,16 @@ public class PatrolNPCController : Interactable
             }
             Vector2 difference = patrolPoints[currentPatrolPoint].transform.position - transform.position;
             double angle = Math.Abs(Math.Atan(difference.x / difference.y) * 180 / Math.PI);
-            if (angle > 45)
+            if (patrolPoints.Length > 1 || killZoneEngaged)
             {
-                MoveHorizontal(difference.x >= 0);
-            }
-            else
-            {
-                MoveVertical(difference.y >= 0);
+                if (angle > 45)
+                {
+                    MoveHorizontal(difference.x >= 0);
+                }
+                else
+                {
+                    MoveVertical(difference.y >= 0);
+                }
             }
         }
     }

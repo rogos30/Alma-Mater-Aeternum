@@ -61,7 +61,6 @@ public class VideoLoader : MonoBehaviour
         if (Input.GetKey(KeyCode.Return))
         {
             currentSkipTime += Time.deltaTime;
-            Debug.Log(Time.deltaTime);
         }
         else
         {

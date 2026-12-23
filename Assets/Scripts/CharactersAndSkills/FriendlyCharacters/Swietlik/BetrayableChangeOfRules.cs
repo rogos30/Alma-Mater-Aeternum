@@ -9,7 +9,7 @@ public class BetrayableChangeOfRules : PlayableSkill
     {
         Name = "Zmiana zasad";
         SkillDescription = "uznaje, ¿e przegrywa, wiêc usuwa turê przeciwnika.";
-        InFightDescription = " parali¿uje ";
+        InFightDescription = " zmienia zasady gry i parali¿uje ";
         Cost = 0.5f;
         TargetIsFriendly = false;
         TargetIsSelf = false;
@@ -55,8 +55,8 @@ public class BetrayableChangeOfRules : PlayableSkill
             finalDesc = "KRYTYCZNE TRAFIENIE! " + finalDesc;
             turns = 3;
         }
-        finalDesc = finalDesc + " na " + turns + " tur!";
-        target.ApplyDebuff(4, turns);
+        finalDesc = finalDesc + " na " + turns + " tury!";
+        target.ApplyDebuff((int)Character.StatusEffects.TURNS, turns);
         return finalDesc;
     }
     public override void upgrade()

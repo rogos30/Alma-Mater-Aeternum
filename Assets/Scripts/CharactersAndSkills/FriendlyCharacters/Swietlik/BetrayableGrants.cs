@@ -18,6 +18,8 @@ public class BetrayableGrants : PlayableSkill
         MultipleTargets = false;
         TargetIsRandom = false;
         MaxLevel = 3;
+        AnimationId = 4;
+        SkillSoundId = 48;
         levelsToUpgrades = new List<int> { 2, 2, 5 };
         tokensToUpgrades = new List<int> { 1, 1, 1 };
         upgradeNames = new List<string> { "Odblokuj umiejêtnoœæ " + Name, "Dodatkowo zadaj obra¿enia", "Wyd³u¿ czas dzia³ania trucizny" };
@@ -54,7 +56,7 @@ public class BetrayableGrants : PlayableSkill
             }
         }
         finalDesc = finalDesc + source.NominativeName + InFightDescription + target.DativeName + ", nak³adaj¹c truciznê na ";
-        int damage = (int)(source.Attack * Random.Range(0.8f, 1.2f) * (100 + ((Swietlik)source).Betrayal) / 100f) - target.Defense;
+        int damage = (int)(source.Attack * Random.Range(0.8f, 1.2f) * (1 + ((Swietlik)source).Betrayal / (float)((Swietlik)source).MaxBetrayal)) - target.Defense;
         if (betrayed && ((FriendlyCharacter)target).IsGuarding)
         {
             damage = (int)(damage * FriendlyCharacter.guardDamageMultiplier);
@@ -90,6 +92,7 @@ public class BetrayableGrants : PlayableSkill
         if (Level == 1)
         {
             dealDamage = true;
+            AnimationId = 1;
         }
         if (Level == 2)
         {

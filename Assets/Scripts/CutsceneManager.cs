@@ -48,7 +48,6 @@ public class CutsceneManager : MonoBehaviour
         {
             currentSkipTime += Time.deltaTime;
             skipSlider.gameObject.SetActive(true);
-            Debug.Log(currentSkipTime);
         }
         else
         {

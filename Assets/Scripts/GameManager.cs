@@ -64,8 +64,8 @@ public class GameManager : MonoBehaviour
     bool lockFPS = false;
     [NonSerialized] public int difficulty = 0;
     [NonSerialized] public int currentFreeroamMusicStage = 0;
-    int[,] freeroamMusicIds = { { 0, 0, 0 }, { 1, 1, 1 }, { 0, 1, 1 }, { 2, 2, 2 }, { 0, 1, 2 }, { 3, 3, 3 }, { 4, 4, 4 }, { 5, 5, 5 }, { 1, 2, 2 } };
-    //beginning, start of recruitment, rand, working with Burzynski, rand, chase, outside, underground, return to school
+    int[,] freeroamMusicIds = { { 0, 0, 0 }, { 1, 1, 1 }, { 2, 2, 2 }, { 1, 2, 2 }, { 6, 6, 6 }, { 3, 3, 3 }, { 4, 4, 4 }, { 5, 5, 5 }, { 2, 2, 2 } };
+    //                          beginning, start of recruitment, working with Burzynski, rand, choir, chase, outside, underground, return to school
     int frames;
     float framesTime = 0f, maxFramesTime = 0.5f;
     [SerializeField] TMP_Text[] mainColumnTexts;
@@ -1243,6 +1243,7 @@ public class GameManager : MonoBehaviour
 
     public void SaveGame()
     {
+        Debug.Log("Saving game!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
         string fullPath = Path.Combine(dataDirPath, dataFileName);
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath));
         using (FileStream stream = new FileStream(fullPath, FileMode.Create))
@@ -1309,6 +1310,9 @@ public class GameManager : MonoBehaviour
                 }
                 writer.WriteLine(StoryManager.instance.finishedSuperToast);
                 writer.WriteLine(lastPageOfWearablesUnlocked);
+                writer.WriteLine(canSaveGame);
+                writer.WriteLine(MinimapController.instance.minimapVisible);
+                writer.WriteLine(MinimapController.instance.minimapDisabled);
                 writer.WriteLine("end");
                 writer.Close();
             }
@@ -1325,10 +1329,6 @@ public class GameManager : MonoBehaviour
             {
                 int currentMainQuest = int.Parse(reader.ReadLine());
                 StoryManager.instance.currentMainQuest = 0;
-                for (int i = 0; i < currentMainQuest; i++)
-                {
-                    StoryManager.instance.ProgressStory(false);
-                }
 
                 string date = reader.ReadLine();
                 gameTime = float.Parse(reader.ReadLine());
@@ -1391,15 +1391,21 @@ public class GameManager : MonoBehaviour
                 }
                 StoryManager.instance.canReturnToMainStory = true;
 
+
+                for (int i = 0; i < currentMainQuest; i++)
+                {
+                    StoryManager.instance.ProgressStory(false);
+                }
+
                 Inventory.instance.money = int.Parse(reader.ReadLine());
 
                 float playerX = float.Parse(reader.ReadLine());
                 float playerY = float.Parse(reader.ReadLine());
                 ShopManager.instance.player.transform.position = new Vector2(playerX, playerY);
                 Debug.Log("Player position loaded: " + playerX + ", " + playerY);
-                if (StoryManager.instance.currentMainQuest == 73 || StoryManager.instance.currentMainQuest == 110)
+                if (StoryManager.instance.currentMainQuest == 78 || StoryManager.instance.currentMainQuest == 115)
                 {
-                    //just saw kidnapping cutscene, progress story once more
+                    //just saw a cutscene, progress story once more
                     StoryManager.instance.ProgressStory(false);
                 }
 
@@ -1471,6 +1477,25 @@ public class GameManager : MonoBehaviour
                 StoryManager.instance.finishedSuperToast = bool.Parse(reader.ReadLine());
                 lastPageOfWearablesUnlocked = bool.Parse(reader.ReadLine());
                 StoryManager.instance.SetCamSizeAndAnimator(StoryManager.instance.currentCamSize, StoryManager.instance.currentAnimator);
+                canSaveGame = bool.Parse(reader.ReadLine());
+                bool minimapVisible = bool.Parse(reader.ReadLine());
+                bool minimapDisabled = bool.Parse(reader.ReadLine());
+                if (minimapVisible)
+                {
+                    MinimapController.instance.ShowMinimap();
+                }
+                else
+                {
+                    MinimapController.instance.HideMinimap();
+                }
+                if (minimapDisabled)
+                {
+                    MinimapController.instance.DisableMinimap();
+                }
+                else
+                {
+                    MinimapController.instance.EnableMinimap();
+                }
                 reader.ReadLine();
                 reader.Close();
             }

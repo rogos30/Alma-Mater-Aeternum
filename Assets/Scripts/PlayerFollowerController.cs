@@ -10,10 +10,13 @@ public class PlayerFollowerController : Interactable
     [Range(0.5f, 10f)][SerializeField] public float moveSpeed;
     public float distanceFromTarget;
     public float delay = 0.5f;
+    List<Vector3> waypoints = new List<Vector3>();
 
     Animator animator;
-    bool isFacingRight = false;
-    float timeWithNoMovement;
+    bool isFacingRight = false, enableDeletingWaypoints = false;
+    float timeWithNoMovement, timeToNextWaypoint;
+    [SerializeField] float waypointDelay = 0.2f;
+    Vector3 lastTargetPosition;
 
     // Start is called before the first frame update
     void Start()
@@ -21,37 +24,54 @@ public class PlayerFollowerController : Interactable
         animator = GetComponent<Animator>();
         transform.position = target.position;
         timeWithNoMovement = 0f;
+        waypoints.Add(target.position);
+        timeToNextWaypoint = waypointDelay;
+        lastTargetPosition = target.position;
     }
 
     // Update is called once per frame
     void Update()
     {
-        //StartCoroutine(MoveDelayed(target))
-        if (Vector2.Distance(transform.position, target.position) >= distanceFromTarget)
+        bool targetIsMoving = lastTargetPosition != target.position;
+        if (!enableDeletingWaypoints) enableDeletingWaypoints = Vector2.Distance(transform.position, target.position) > distanceFromTarget;
+        timeToNextWaypoint -= Time.deltaTime;
+        if (timeToNextWaypoint <= 0 && targetIsMoving)
         {
-            timeWithNoMovement = 0f;
-            Vector2 difference = target.position - transform.position;
-            double angle = Math.Abs(Math.Atan(difference.x / difference.y) * 180 / Math.PI);
-            if (angle > 45)
+            waypoints.Add(target.position);
+            timeToNextWaypoint = waypointDelay;
+        }
+        if (waypoints.Count > 0)
+        {
+            Vector2 difference = waypoints[0] - transform.position;
+            if (targetIsMoving)
             {
-                MoveHorizontal(difference.x >= 0);
+                HandleMovement(difference);
             }
-            else
+            
+            float totalDistance = 0f;
+            for (int i = 0; i < waypoints.Count - 1; i++)
             {
-                MoveVertical(difference.y >= 0);
+                totalDistance += Vector2.Distance(waypoints[i], waypoints[i + 1]);
             }
-            if (Vector2.Distance(transform.position, target.position) > 5)
-            {
+            if (Vector2.Distance(transform.position, target.position) > distanceFromTarget * 4)
+            { // too far from the target, teleport to it
                 transform.position = target.position;
+                waypoints.Clear();
+                enableDeletingWaypoints = false;
             }
-            else
+            else if (totalDistance > distanceFromTarget)
             {
-                Vector3 newPos = Vector2.MoveTowards(transform.position, target.position, moveSpeed * Time.deltaTime);
+                Vector3 newPos = Vector2.MoveTowards(transform.position, waypoints[0], moveSpeed * Time.deltaTime);
                 newPos.z = newPos.y;
                 transform.position = newPos;
             }
+            if (waypoints.Count > 0 && Vector2.Distance(transform.position, waypoints[0]) < 0.1f && targetIsMoving && enableDeletingWaypoints)
+            {
+                waypoints.RemoveAt(0);
+            }
         }
-        else
+
+        if (!targetIsMoving)
         {
             timeWithNoMovement += Time.deltaTime;
             if (timeWithNoMovement >= 0.15f)
@@ -59,44 +79,24 @@ public class PlayerFollowerController : Interactable
                 animator.SetInteger("isWalking", 0);
             }
         }
+        lastTargetPosition = target.position;
     }
 
-    IEnumerator MoveDelayed(Transform target)
+    void HandleMovement(Vector2 difference)
     {
-        yield return new WaitForSeconds(delay);
-        if (Vector2.Distance(transform.position, target.position) >= distanceFromTarget)
+        double angle = Math.Abs(Math.Atan(difference.x / difference.y) * 180 / Math.PI);
+        if (angle > 46)
         {
-            timeWithNoMovement = 0f;
-            Vector2 difference = target.position - transform.position;
-            double angle = Math.Abs(Math.Atan(difference.x / difference.y) * 180/Math.PI);
-            if (angle > 45)
-            {
-                MoveHorizontal(difference.x >= 0);
-            }
-            else
-            {
-                MoveVertical(difference.y >= 0);
-            }
-            if (Vector2.Distance(transform.position, target.position) > 5)
-            {
-                transform.position = target.position;
-            }
-            else
-            {
-                Vector3 newPos = Vector2.MoveTowards(transform.position, target.position, moveSpeed * Time.deltaTime);
-                newPos.z = newPos.y;
-                transform.position = newPos;
-            }
+            MoveHorizontal(difference.x >= 0);
         }
         else
         {
-            timeWithNoMovement += Time.deltaTime;
-            if (timeWithNoMovement >= 0.15f)
-            {
-                animator.SetInteger("isWalking", 0);
-            }
+            MoveVertical(difference.y >= 0);
         }
+        timeWithNoMovement = 0f;
     }
+
+    
     void MoveHorizontal(bool right)
     {
         if (right)
@@ -150,7 +150,13 @@ public class PlayerFollowerController : Interactable
         }
         else if (other.CompareTag("PursuitKillZone"))
         {
-            other.GetComponentInParent<PatrolNPCController>().killZoneEngaged = true;
+            var component = other.GetComponentInParent<PatrolNPCController>();
+            if (component != null)
+            {
+                component.killZoneEngaged = true;
+                return;
+            }
+            other.GetComponentInParent<StationaryBlockNPCController>().killZoneEngaged = true;
         }
     }
 

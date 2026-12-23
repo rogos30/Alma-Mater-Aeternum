@@ -16,6 +16,7 @@ public class StoryManager : MonoBehaviour
     [SerializeField] GameObject[] shopkeepers;
     [SerializeField] GameObject[] storyNPCs;
     [SerializeField] GameObject[] storyTeleports;
+    [SerializeField] GameObject[] oneTimeInteractables;
     [SerializeField] GameObject[] sideQuestNPCs;
     [SerializeField] GameObject[] followerNPCs;
     [SerializeField] GameObject[] storyTriggers;
@@ -87,7 +88,6 @@ public class StoryManager : MonoBehaviour
 
     void EnableMarlboros()
     {
-        Debug.Log("enabling marlboros");
         foreach (var marlboro in Marlboros)
         {
             marlboro.SetActive(true);
@@ -96,7 +96,6 @@ public class StoryManager : MonoBehaviour
 
     void DisableMarlboros()
     {
-        Debug.Log("disabling marlboros");
         foreach (var marlboro in Marlboros)
         {
             marlboro.SetActive(false);
@@ -177,7 +176,6 @@ public class StoryManager : MonoBehaviour
         }
         SuperToastIngredients[2].SetActive(superToastProgress == 2 && currentMainQuest >= 109);
         if (finishedSuperToast) superToastProgress = 4;
-        Debug.Log("super toast progress: " + superToastProgress);
     }
 
     public void DisableAllNPCs(bool alsoStoryNPCs)
@@ -612,7 +610,7 @@ public class StoryManager : MonoBehaviour
         float distance;
         if (keepClose)
         {
-            distance = 0.4f;
+            distance = 0.2f;
         }
         else
         {
@@ -649,6 +647,7 @@ public class StoryManager : MonoBehaviour
                 //odwiedzony sklep
                 if (isPlayingGameNormally)
                 {
+                    Inventory.instance.items[1].Add(1);
                     List<string> gameInfoLines = new List<string>();
                     gameInfoLines.Add("U toœciary mo¿esz kupowaæ przedmioty lecz¹ce oraz wyposa¿enie kluczowe do zwyciêstwa w walkach. Zajrzyj tu, jak zaczniesz mieæ trudnoœci z pokonywaniem przeciwników.");
                     DialogueManager.instance.StartGameInfo(gameInfoLines.ToArray());
@@ -658,10 +657,6 @@ public class StoryManager : MonoBehaviour
                 //dodanie Welenca
                 BattleManager.instance.currentPartyCharacters.Add(8);
                 GameManager.instance.currentFreeroamMusicStage = 1;
-                if (isPlayingGameNormally) GameManager.instance.PlayFreeroamMusic();
-                break;
-            case 10:
-                GameManager.instance.currentFreeroamMusicStage = 2;
                 if (isPlayingGameNormally) GameManager.instance.PlayFreeroamMusic();
                 break;
             case 14:
@@ -772,10 +767,6 @@ public class StoryManager : MonoBehaviour
                     DialogueManager.instance.StartGameInfo(gameInfoLines.ToArray());
                 }
                 break;
-            case 54:
-                GameManager.instance.currentFreeroamMusicStage = 4;
-                if (isPlayingGameNormally) GameManager.instance.PlayFreeroamMusic();
-                break;
             case 63:
                 // wejscie na baletowa
                 BattleManager.instance.currentPartyCharacters.RemoveAll(x => x >= 0);
@@ -784,6 +775,7 @@ public class StoryManager : MonoBehaviour
             case 65:
                 //przejœcie do Lory
                 player.PreventRandomEncounters();
+                Debug.Log("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
                 if (isPlayingGameNormally)
                 {
                     StartCoroutine(GameManager.instance.FadeToBlack(0.7f));
@@ -793,13 +785,22 @@ public class StoryManager : MonoBehaviour
                 {
                     player.transform.position = new Vector2(-207, 52);
                 }
+                MinimapController.instance.DisableMinimap();
+                GameManager.instance.currentFreeroamMusicStage = 4; //choir
+                if (isPlayingGameNormally) GameManager.instance.PlayFreeroamMusic();
                 currentAnimator = 2;
                 BattleManager.instance.currentPartyCharacters.RemoveAll(x => x >= 0);
                 BattleManager.instance.currentPartyCharacters.Add(6); //Janek
                 BattleManager.instance.currentPartyCharacters.Add(5); //Lora
                 break;
+            case 69:
+                //po zespuciu koncertu
+                GameManager.instance.currentFreeroamMusicStage = 3;
+                if (isPlayingGameNormally) GameManager.instance.PlayFreeroamMusic();
+                break;
             case 74:
                 //ucieczka przed caryca
+                MinimapController.instance.DisableMinimap();
                 currentAnimator = 1;
                 BattleManager.instance.currentPartyCharacters.RemoveAll(x => x >= 0);
                 BattleManager.instance.currentPartyCharacters.Add(0); //Rogos
@@ -834,9 +835,17 @@ public class StoryManager : MonoBehaviour
                 {
                     GameManager.instance.PlayFreeroamMusic();
                     cam.orthographicSize = 5f;
+                    Inventory.instance.items[ShopManager.instance.level * 4].Add(5);
+                    Inventory.instance.items[ShopManager.instance.level * 4 + 1].Add(5);
+                    Inventory.instance.items[ShopManager.instance.level * 4 + 2].Add(3);
+                    Inventory.instance.items[ShopManager.instance.level * 4 + 3].Add(3);
                 }
                 GameManager.instance.currentLocationText.text = "Za szko³¹";
                 player.PreventRandomEncounters();
+                break;
+            case 80:
+                MinimapController.instance.EnableMinimap();
+                MinimapController.instance.ShowMinimap();
                 break;
             case 87:
                 player.moveSpeed = 8;
@@ -866,14 +875,14 @@ public class StoryManager : MonoBehaviour
                     follower.GetComponent<PlayerFollowerController>().moveSpeed = 3.5f;
                 }
                 break;
-            case 93:
+            case 92:
                 player.moveSpeed = 8;
                 foreach (var follower in followerNPCs)
                 {
                     follower.GetComponent<PlayerFollowerController>().moveSpeed = 9;
                 }
                 break;
-            case 94:
+            case 93:
                 player.moveSpeed = 3.5f;
                 foreach (var follower in followerNPCs)
                 {
@@ -890,9 +899,9 @@ public class StoryManager : MonoBehaviour
             case 96:
                 //wejscie do podziemi
                 player.currentRandomEncounterStage = 2;
+                GameManager.instance.currentLocationIndex = 21;
                 GameManager.instance.currentFreeroamMusicStage = 7;
                 GameManager.instance.currentLocationText.text = "Podziemia szko³y";
-                currentCamSize = 3.5f;
                 player.moveSpeed = 3.5f;
                 foreach (var follower in followerNPCs)
                 {
@@ -928,6 +937,10 @@ public class StoryManager : MonoBehaviour
                 }
                 break;
             case 116:
+                MinimapController.instance.EnableMinimap();
+                MinimapController.instance.ShowMinimap();
+                currentCamSize = 3.5f;
+                GameManager.instance.currentLocationIndex = 9;
                 player.currentRandomEncounterStage = 1;
                 player.transform.position = new Vector2(-300.5f, 45);
                 GameManager.instance.currentFreeroamMusicStage = 8;
@@ -1006,6 +1019,7 @@ public class StoryManager : MonoBehaviour
             HandleSideQuestNPCs();
         }
         player.AllowRandomEncounters();
+        Debug.Log("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
     }
 
     public void ProgressSideQuest(int sideQuest, bool readDialogue = true)

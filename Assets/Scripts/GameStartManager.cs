@@ -534,7 +534,7 @@ public class GameStartManager : MonoBehaviour
                 currentMainQuest = int.Parse(reader.ReadLine());
                 string date = reader.ReadLine();
                 float gameTimeSecs = float.Parse(reader.ReadLine());
-                int gameTimeMins = (int)(gameTimeSecs / 60);
+                int gameTimeMins = (int)((gameTimeSecs / 60) % 60);
                 float gameTimeHours = (int)(gameTimeSecs / 3600);
                 gameTimeSecs %= 60;
                 guideText.text = "Data zapisu: " + date + ", postêp: " + Math.Round((100f * currentMainQuest / 140),2) + "%,\nczas gry: " + gameTimeHours + " h " + gameTimeMins + " m " + (int)gameTimeSecs + " s";

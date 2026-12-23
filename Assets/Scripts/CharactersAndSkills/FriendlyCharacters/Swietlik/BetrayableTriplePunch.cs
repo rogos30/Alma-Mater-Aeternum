@@ -52,7 +52,7 @@ public class BetrayableTriplePunch : PlayableSkill
             }
         }
         finalDesc += source.NominativeName + InFightDescription + target.DativeName;
-        int damage = (int)(source.Attack * Random.Range(0.8f, 1.2f) * (100 + ((Swietlik)source).Betrayal) / 100f) - target.Defense;
+        int damage = (int)(source.Attack * Random.Range(0.8f, 1.2f) * (1 + ((Swietlik)source).Betrayal / (float)((Swietlik)source).MaxBetrayal)) - target.Defense;
         if (betrayed && ((FriendlyCharacter)target).IsGuarding)
         {
             damage = (int)(damage * FriendlyCharacter.guardDamageMultiplier);

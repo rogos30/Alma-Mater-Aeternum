@@ -8,6 +8,7 @@ public class Swietlik : FriendlyCharacter
     //specialty - has a betrayal chance that goes down every turn in which an offensive skill is not used. Betrayal is a chance that a skill
     //will be used against a random friend instead of an enemy. The skill will be more powerful the more chance of betrayal there currently is.
     public int Betrayal {  get; set; }
+    public int MaxBetrayal = 33;
     public Swietlik() : base()
     {
         NominativeName = "Œwietlik";
@@ -39,14 +40,14 @@ public class Swietlik : FriendlyCharacter
 
     public void ResetBetrayal()
     {
-        Betrayal = Random.Range(40, 50);
-        AbilityDescription = "Œwietlik ma szansê na zdradê. Za ka¿dy % zdrady obra¿enia zwiêkszaj¹ siê o 2%. Obecnie: " + Betrayal + "% na zdradê";
+        Betrayal = Random.Range(28, 33);
+        AbilityDescription = "Œwietlik ma obecnie " + Betrayal + "% szans na zdradê. Za ka¿dy % zdrady jego obra¿enia zwiêkszaj¹ siê o 3%. Szansa spada z ka¿d¹ rund¹ bez umiej. ofensywnej.";
     }
 
     public void ReduceBetrayal()
     {
-        Betrayal = Mathf.Max(Betrayal - Random.Range(15, 25), 0);
-        AbilityDescription = "Œwietlik ma szansê na zdradê. Za ka¿dy % zdrady obra¿enia zwiêkszaj¹ siê o 2%. Obecnie: " + Betrayal + "% na zdradê";
+        Betrayal = Mathf.Max(Betrayal - Random.Range(9, 15), 0);
+        AbilityDescription = "Œwietlik ma obecnie " + Betrayal + "% szans na zdradê. Za ka¿dy % zdrady jego obra¿enia zwiêkszaj¹ siê o 3%. Szansa spada z ka¿d¹ rund¹ bez umiej. ofensywnej.";
     }
 
     protected override void AdditionalChangesOnReset()

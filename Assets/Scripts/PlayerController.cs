@@ -227,11 +227,24 @@ public class PlayerController : MonoBehaviour
         }
         else if (other.CompareTag("PursuitKillZone"))
         {
-            other.GetComponentInParent<PatrolNPCController>().killZoneEngaged = true;
+            var component = other.GetComponentInParent<PatrolNPCController>();
+            if (component != null)
+            {
+                component.killZoneEngaged = true;
+                return;
+            }
+            other.GetComponentInParent<StationaryBlockNPCController>().killZoneEngaged = true;
+            GameManager.instance.canSaveGame = false;
         }
         else if (other.CompareTag("PursuitNPC"))
         {
-            other.GetComponentInParent<PatrolNPCController>().GameOver();
+            var component = other.GetComponentInParent<PatrolNPCController>();
+            if (component != null)
+            {
+                component.GameOver();
+                return;
+            }
+            other.GetComponentInParent<StationaryBlockNPCController>().GameOver();
         }
         else if (other.CompareTag("Teleport"))
         {
@@ -305,6 +318,7 @@ public class PlayerController : MonoBehaviour
             }
         }
         if (GameManager.instance.currentLocationIndex == -1) return;
-        BattleManager.instance.InitiateBattle(BattleManager.instance.currentPartyCharacters.ToArray(), enemies, GameManager.instance.currentLocationIndex, true, true);
+        BattleManager.instance.InitiateBattle(BattleManager.instance.currentPartyCharacters.ToArray(),
+            enemies, GameManager.instance.currentLocationIndex, GameManager.instance.canSaveGame, true);
     }
 }
